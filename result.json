@@ -1,0 +1,38 @@
+{
+  "problem": "LLMs are vulnerable to adversarially modified scam messages, leading to high misclassification rates.",
+  "method": "Created a dataset with fine-grained scam labels and adversarial examples, evaluated GPT-3.5, Claude3, and LLaMA 3.1 8B under zero-shot and few-shot settings.",
+  "results": "GPT-3.5 consistently outperformed other models; adversarial examples reduced accuracy; few-shot prompting partially mitigated the drop.",
+  "limitations": "Limited dataset size, only three models, evaluation focused on accuracy/F1, no real-world deployment, limited adversarial generation techniques.",
+  "concepts": [
+    {
+      "name": "Adversarial Vulnerability",
+      "explanation": "Small text changes can trick LLMs into misclassifying scam messages.",
+      "evidence": "Our analysis showed how adversarial examples took advantage of vulnerabilities of a LLM, leading to high misclassification rate.",
+      "verified": true
+    },
+    {
+      "name": "Dataset Nuance",
+      "explanation": "The dataset extends beyond binary scam/non-scam labels to fine-grained scam types.",
+      "evidence": "The dataset extended traditional binary classes for the scam detection task into more nuanced scam types.",
+      "verified": true
+    },
+    {
+      "name": "Model Performance Gap",
+      "explanation": "GPT-3.5 Turbo outperforms Claude3 and LLaMA 3.1 8B on both general and adversarial scams.",
+      "evidence": "The results show that GPT-3.5 Turbo consistently outperforms the other models across both datasets.",
+      "verified": true
+    },
+    {
+      "name": "Few-Shot Mitigation",
+      "explanation": "Few-shot prompting with regular scam examples improves detection of adversarial scams.",
+      "evidence": "We evaluated the performance of LLMs on these adversarial scam messages and proposed strategies to improve their robustness.",
+      "verified": true
+    },
+    {
+      "name": "Need for Adversarial Training",
+      "explanation": "Robustness requires additional methods such as adversarial training, especially for smaller models.",
+      "evidence": "Additional methods such as adversarial training [18] are needed to enhance robustness, particularly for smaller models like LLaMA 3.1 8B.",
+      "verified": true
+    }
+  ]
+}

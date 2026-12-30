@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paper Explorer</title>
+  <style>
+    :root {
+      --bg: #faf6ef;
+      --surface: #ffffff;
+      --surface-2: #ede5d5;
+      --surface-sand: #f3ebdf;
+      --border: #dfd4c2;
+      --border-strong: #c9b9a1;
+      --text: #241c16;
+      --text-muted: #66584b;
+      --text-subtle: #887969;
+      --accent: #a63f17;
+      --accent-hover: #8b3311;
+      --accent-soft: #f5e9e1;
+      --highlight: #ffe88a;
+      --highlight-bg: #fff5c8;
+      --ok: #25634a;
+      --ok-bg: #eaf5ee;
+      --ok-border: #b6d8c3;
+      --warn: #9a4a12;
+      --warn-bg: #fdf1e2;
+      --warn-border: #ecc89d;
+      --err: #9e2a2b;
+      --err-bg: #fbeceb;
+      --err-border: #eabcbc;
+      --shadow-sm: 0 1px 2px rgba(58, 39, 22, 0.05);
+      --shadow-md: 0 8px 22px rgba(58, 39, 22, 0.09);
+      --radius: 16px;
+      --radius-sm: 999px;
+      --skeleton-a: #ece3d3;
+      --skeleton-b: #f6f0e6;
+      --map-bg: #ffffff;
+      --map-line: #d4a188;
+      --node-bg: #ffffff;
+      --node-border: #a63f17;
+      --node-root-bg: #a63f17;
+      --node-root-text: #ffffff;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      --serif: Georgia, "Cambria", "Times New Roman", serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #16120f;
+      --surface: #201a16;
+      --surface-2: #2b231d;
+      --surface-sand: #2a221c;
+      --border: #3d3229;
+      --border-strong: #544539;
+      --text: #f3ece2;
+      --text-muted: #b8aa99;
+      --text-subtle: #8f8171;
+      --accent: #d96b3d;
+      --accent-hover: #e57f54;
+      --accent-soft: rgba(217, 107, 61, 0.18);
+      --highlight: rgba(245, 200, 76, 0.32);
+      --highlight-bg: rgba(245, 200, 76, 0.14);
+      --ok: #6cc497;
+      --ok-bg: rgba(108, 196, 151, 0.14);
+      --ok-border: rgba(108, 196, 151, 0.36);
+      --warn: #f0b05a;
+      --warn-bg: rgba(240, 176, 90, 0.14);
+      --warn-border: rgba(240, 176, 90, 0.36);
+      --err: #f28482;
+      --err-bg: rgba(242, 132, 130, 0.14);
+      --err-border: rgba(242, 132, 130, 0.36);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.38);
+      --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.48);
+      --skeleton-a: #29211b;
+      --skeleton-b: #352b23;
+      --map-bg: #201a16;
+      --map-line: #8f5c44;
+      --node-bg: #261f1a;
+      --node-border: #d96b3d;
+      --node-root-bg: #c65426;
+      --node-root-text: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+    body { min-height: 100vh; }
+
+    button, input, a { font-family: inherit; }
+    .hidden { display: none !important; }
+
+    /* Shared Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-sand);
+      border-color: var(--border-strong);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #fff;
+    }
+    .btn-sm { padding: 6px 13px; font-size: 12.5px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; }
+
+    /* Search View */
+    #searchView {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--serif);
+      font-weight: 700;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      display: none;
+    }
+    .search-container {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 36px 20px 60px;
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(28px, 4.2vw, 38px);
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+    .hero p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 7px 7px 18px;
+      box-shadow: var(--shadow-sm);
+      max-width: 720px;
+      margin: 0 auto 16px;
+      align-items: center;
+    }
+    .search-bar:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .search-bar input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      min-width: 0;
+    }
+    .search-bar input::placeholder { color: var(--text-subtle); }
+    .search-bar .btn-primary {
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 14px;
+    }
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .examples-label {
+      font-size: 12.5px;
+      color: var(--text-subtle);
+      margin-right: 2px;
+    }
+    .chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .results-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .results-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .paper-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s;
+      box-shadow: var(--shadow-sm);
+    }
+    .paper-card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+    .paper-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .paper-card-title {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 0;
+      color: var(--text);
+    }
+    .year-badge {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .paper-card-authors {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .paper-card-abstract {
+      font-size: 13.5px;
+      color: var(--text-subtle);
+      line-height: 1.5;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* State Cards (Error / Empty) */
+    .state-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .state-box.error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+    .state-box.error .state-title { color: var(--err); }
+    .state-title { font-size: 15px; font-weight: 650; margin: 0; }
+    .state-msg {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin: 0;
+      max-width: 520px;
+      line-height: 1.5;
+    }
+
+    /* Skeleton Loader */
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skel {
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--skeleton-a) 25%, var(--skeleton-b) 50%, var(--skeleton-a) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
+    }
+    .skel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Full-Screen Paper View */
+    #paperView {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .paper-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 20px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .paper-brand {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-style: italic;
+      font-size: 20px;
+      color: var(--accent);
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+    }
+    .paper-header-meta {
+      flex: 1;
+      min-width: 160px;
+      overflow: hidden;
+      border-left: 1px solid var(--border);
+      padding-left: 12px;
+    }
+    .paper-header-title {
+      font-family: var(--serif);
+      font-size: 14.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+    .paper-header-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .paper-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .paper-body {
+      flex: 1;
+      display: flex;
+      gap: 16px;
+      padding: 16px 20px;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .pdf-pane {
+      width: 55%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-2);
+      padding: 14px 14px 0;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .pdf-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      border-radius: 10px 10px 0 0;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .pdf-footer {
+      padding: 8px 14px;
+      margin: 0 -14px;
+      font-size: 12px;
+      color: var(--text-subtle);
+      background: var(--surface-sand);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .pdf-footer a { color: var(--accent); text-decoration: none; font-weight: 550; }
+    .pdf-footer a:hover { text-decoration: underline; }
+
+    .analysis-pane {
+      width: 45%;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-width: 0;
+      min-height: 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 16px 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover {
+      background: var(--surface-sand);
+      border-color: var(--border-strong);
+    }
+    .tab-btn.active {
+      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .tab-pill {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-sand);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .tab-btn.active .tab-pill {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+    .pane-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      min-height: 0;
+      background: var(--surface);
+    }
+
+    /* Progress Banner */
+    .progress-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .progress-left { display: flex; align-items: center; gap: 10px; }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border-strong);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .progress-time {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Summary Cards */
+    .verify-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: var(--ok-border);
+    }
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: var(--warn-border);
+    }
+    .badge-neutral {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .section-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 6px;
+    }
+    .section-text {
+      font-size: 14px;
+      line-height: 1.58;
+      margin: 0;
+      color: var(--text);
+    }
+
+    /* Concept Cards */
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .concept-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .concept-name { font-size: 14.5px; font-weight: 650; margin: 0; }
+    .concept-exp {
+      font-size: 13.5px;
+      line-height: 1.52;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+    }
+    .evidence-quote {
+      margin: 0;
+      padding: 10px 12px;
+      border-left: 3px solid var(--accent);
+      background: var(--highlight-bg);
+      border-radius: 0 8px 8px 0;
+      font-size: 12.8px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .evidence-quote.ok { border-left-color: var(--ok); background: var(--highlight-bg); }
+    .evidence-quote.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+    .evidence-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-subtle);
+      margin-bottom: 3px;
+    }
+
+    /* Mind Map Tab */
+    .mindmap-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .mindmap-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      order: 2;
+    }
+    .mindmap-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .zoom-readout {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 44px;
+      text-align: center;
+    }
+    .mindmap-canvas {
+      flex: 1;
+      position: relative;
+      background: var(--map-bg);
+      overflow: hidden;
+      cursor: grab;
+      min-height: 240px;
+      touch-action: none;
+      order: 1;
+    }
+    .mindmap-canvas.dragging { cursor: grabbing; }
+    .mindmap-canvas svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+    .mm-link {
+      fill: none;
+      stroke: var(--map-line);
+      stroke-width: 2;
+    }
+    .mm-node-group { cursor: pointer; }
+    .mm-node-rect {
+      stroke-width: 1.6;
+      transition: filter 0.12s, stroke 0.12s;
+    }
+    .mm-node-group:hover .mm-node-rect {
+      stroke: var(--accent);
+      filter: drop-shadow(0 2px 6px rgba(166, 63, 23, 0.18));
+    }
+    .mm-node-group.selected .mm-node-rect {
+      stroke: var(--accent);
+      stroke-width: 2.4;
+      filter: drop-shadow(0 3px 8px rgba(166, 63, 23, 0.25));
+    }
+    .mm-toggle { cursor: pointer; }
+    .mm-toggle circle {
+      fill: var(--surface);
+      stroke: var(--accent);
+      stroke-width: 1.4;
+    }
+    .mm-toggle:hover circle {
+      background: var(--accent-soft);
+      fill: var(--accent-soft);
+    }
+    .mm-toggle text {
+      fill: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+    .mindmap-hint {
+      position: absolute;
+      bottom: 8px;
+      right: 12px;
+      font-size: 11px;
+      color: var(--text-subtle);
+      background: var(--surface-sand);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+    .node-inspector {
+      margin: 0 14px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-sand);
+      padding: 14px 16px;
+      max-height: 36%;
+      overflow-y: auto;
+      flex-shrink: 0;
+      order: 3;
+    }
+    .inspector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .inspector-title {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text);
+    }
+    .inspector-body {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 1000;
+      box-shadow: var(--shadow-md);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      #paperView { height: auto; min-height: 100vh; overflow: visible; }
+      .paper-body { flex-direction: column; overflow: visible; padding: 12px; }
+      .pdf-pane { width: 100%; height: 55vh; }
+      .analysis-pane { width: 100%; min-height: 60vh; }
+      .paper-header-meta { border-left: none; padding-left: 0; width: 100%; order: 3; }
+      .mindmap-canvas { height: 360px; flex: none; }
+      .node-inspector { max-height: none; }
+      .search-bar { flex-wrap: wrap; padding: 10px; border-radius: 16px; }
+      .search-bar .btn-primary { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Search View -->
+  <section id="searchView">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <span>Paper Explorer</span>
+      </div>
+      <button id="themeToggleSearch" class="btn btn-icon" type="button" title="Toggle light/dark mode" aria-label="Toggle light/dark mode"></button>
+    </header>
+
+    <main class="search-container">
+      <div class="hero">
+        <h1>Explore arXiv papers faster</h1>
+        <p>Search research papers, read the PDF, inspect verified evidence quotes, and explore an interactive mind map.</p>
+      </div>
+
+      <div class="search-bar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-subtle);flex-shrink:0;">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="topicInput" type="text" placeholder="Search arXiv topics (e.g. attention mechanism, diffusion models)..." autocomplete="off">
+        <button id="searchBtn" class="btn btn-primary" type="button">Search</button>
+      </div>
+
+      <div class="examples" aria-label="Example topics">
+        <span class="examples-label">Try:</span>
+        <button class="chip" type="button" data-topic="attention mechanism">attention mechanism</button>
+        <button class="chip" type="button" data-topic="retrieval augmented generation">retrieval augmented generation</button>
+        <button class="chip" type="button" data-topic="diffusion models">diffusion models</button>
+        <button class="chip" type="button" data-topic="adversarial attacks llm">adversarial attacks llm</button>
+      </div>
+
+      <div id="resultsMeta" class="results-meta hidden"></div>
+      <div id="resultsList" class="results-grid"></div>
+    </main>
+  </section>
+
+  <!-- Full-Screen Paper View -->
+  <section id="paperView" class="hidden">
+    <header class="paper-header">
+      <span class="paper-brand">Paper Explorer</span>
+
+      <div class="paper-header-meta">
+        <h2 id="paperTitle" class="paper-header-title">Paper</h2>
+        <div id="paperSubtitle" class="paper-header-sub"></div>
+      </div>
+
+      <div class="paper-actions">
+        <button id="backBtn" class="btn btn-sm" type="button">← Back</button>
+        <button id="copySummaryBtn" class="btn btn-sm" type="button" disabled>Copy summary</button>
+        <button id="exportMdBtn" class="btn btn-sm" type="button" disabled>Export .md</button>
+        <button id="regenerateBtn" class="btn btn-sm" type="button">Regenerate</button>
+        <button id="copyCitationBtn" class="btn btn-sm" type="button">Copy citation</button>
+        <a id="openPdfBtn" class="btn btn-sm" target="_blank" rel="noopener noreferrer">Open PDF</a>
+        <button id="downloadPdfBtn" class="btn btn-primary btn-sm" type="button">Download PDF</button>
+        <button id="themeTogglePaper" class="btn btn-icon btn-sm" type="button" title="Toggle light/dark mode" aria-label="Toggle light/dark mode"></button>
+      </div>
+    </header>
+
+    <div class="paper-body">
+      <div class="pdf-pane">
+        <iframe id="pdfViewer" class="pdf-frame" title="PDF Viewer"></iframe>
+        <div class="pdf-footer">
+          <span>If the embedded PDF does not render in your browser:</span>
+          <span>
+            <a id="pdfFooterOpen" target="_blank" rel="noopener noreferrer">Open in new tab</a>
+          </span>
+        </div>
+      </div>
+
+      <div class="analysis-pane">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" type="button" role="tab" data-tab="summary">Summary</button>
+          <button class="tab-btn" type="button" role="tab" data-tab="concepts">
+            Concepts <span id="conceptsBadge" class="tab-pill hidden">0</span>
+          </button>
+          <button class="tab-btn" type="button" role="tab" data-tab="mindmap">Mind Map</button>
+        </div>
+
+        <div id="tabSummary" class="pane-scroll"></div>
+        <div id="tabConcepts" class="pane-scroll hidden"></div>
+
+        <div id="tabMindmap" class="mindmap-wrap hidden">
+          <div class="mindmap-toolbar">
+            <div class="mindmap-controls">
+              <button id="mmZoomOut" class="btn btn-sm" type="button" title="Zoom out">−</button>
+              <span id="mmZoomVal" class="zoom-readout">100%</span>
+              <button id="mmZoomIn" class="btn btn-sm" type="button" title="Zoom in">+</button>
+              <button id="mmReset" class="btn btn-sm" type="button">Reset</button>
+            </div>
+            <div class="mindmap-controls">
+              <button id="mmExpandAll" class="btn btn-sm" type="button">Expand All</button>
+              <button id="mmCollapseAll" class="btn btn-sm" type="button">Collapse All</button>
+            </div>
+          </div>
+          <div id="mindmapCanvas" class="mindmap-canvas">
+            <svg id="mindmapSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div class="mindmap-hint">Scroll to zoom · Drag to pan · Click a node</div>
+          </div>
+          <div id="nodeInspector" class="node-inspector hidden"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const SEARCH_TIMEOUT_MS = 35000;
+    const PAPER_TIMEOUT_MS = 100000;
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    // App state
+    let currentPaper = null;
+    let currentSummary = null;
+    let lastSearchTopic = "";
+    let activeTab = "summary";
+    let activeRequestId = 0;
+    let paperController = null;
+    let searchController = null;
+    let statusTimer = null;
+    let elapsedTimer = null;
+    let elapsedStart = 0;
+    let toastTimer = null;
+    let currentStage = "Preparing request...";
+
+    // Mind map state
+    let mmRoot = null;
+    let mmCollapsed = new Set();
+    let mmSelectedId = null;
+    let mmZoom = 1;
+    let mmPanX = 24;
+    let mmPanY = 24;
+    let mmDragging = false;
+    let mmDragStartX = 0;
+    let mmDragStartY = 0;
+    let mmPanStartX = 0;
+    let mmPanStartY = 0;
+
+    // Elements
+    const el = (id) => document.getElementById(id);
+    const searchView = el("searchView");
+    const paperView = el("paperView");
+    const topicInput = el("topicInput");
+    const searchBtn = el("searchBtn");
+    const resultsMeta = el("resultsMeta");
+    const resultsList = el("resultsList");
+    const pdfViewer = el("pdfViewer");
+    const tabSummary = el("tabSummary");
+    const tabConcepts = el("tabConcepts");
+    const tabMindmap = el("tabMindmap");
+    const conceptsBadge = el("conceptsBadge");
+    const copySummaryBtn = el("copySummaryBtn");
+    const exportMdBtn = el("exportMdBtn");
+    const regenerateBtn = el("regenerateBtn");
+    const openPdfBtn = el("openPdfBtn");
+    const pdfFooterOpen = el("pdfFooterOpen");
+    const downloadPdfBtn = el("downloadPdfBtn");
+    const copyCitationBtn = el("copyCitationBtn");
+    const mindmapCanvas = el("mindmapCanvas");
+    const mindmapSvg = el("mindmapSvg");
+    const nodeInspector = el("nodeInspector");
+    const mmZoomVal = el("mmZoomVal");
+
+    /* ---------------- Theme ---------------- */
+    const SUN_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+    const MOON_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const icon = theme === "dark" ? SUN_ICON : MOON_ICON;
+      el("themeToggleSearch").innerHTML = icon;
+      el("themeTogglePaper").innerHTML = icon;
+      try { localStorage.setItem("pe_theme", theme); } catch (_) {}
+      if (mmRoot) renderMindMap();
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      applyTheme(current === "dark" ? "light" : "dark");
+    }
+
+    const savedTheme = (() => {
+      try { return localStorage.getItem("pe_theme"); } catch (_) { return null; }
+    })();
+    const preferredTheme = savedTheme || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    applyTheme(preferredTheme);
+    el("themeToggleSearch").addEventListener("click", toggleTheme);
+    el("themeTogglePaper").addEventListener("click", toggleTheme);
+
+    /* ---------------- Helpers ---------------- */
+    function showToast(msg) {
+      const toast = el("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function makeEl(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function formatAuthors(authors, maxShow = 3) {
+      if (!Array.isArray(authors) || authors.length === 0) return "Unknown authors";
+      if (authors.length <= maxShow) return authors.join(", ");
+      return `${authors.slice(0, maxShow).join(", ")} +${authors.length - maxShow} more`;
+    }
+
+    function slugify(str) {
+      return (str || "paper")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 60) || "paper";
+    }
+
+    async function copyToClipboard(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      }
+    }
+
+    async function readResponseJson(response) {
+      const text = await response.text();
+      if (!text) return {};
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        return { detail: text.slice(0, 240) };
+      }
+    }
+
+    function buildMarkdown(paper, summary) {
+      const authors = Array.isArray(paper.authors) && paper.authors.length ? paper.authors.join(", ") : "Unknown authors";
+      const lines = [
+        `# ${paper.title}`,
+        "",
+        `- **Authors:** ${authors}`,
+        `- **Year:** ${paper.year || "N/A"}`,
+        `- **arXiv PDF:** ${paper.pdf}`,
+      ];
+      if (paper.id) lines.push(`- **arXiv ID:** ${paper.id}`);
+      lines.push("", "## Citation", "", buildCitation(paper), "");
+      for (const [key, label] of [
+        ["problem", "Problem"],
+        ["method", "Method"],
+        ["results", "Results"],
+        ["limitations", "Limitations"],
+      ]) {
+        lines.push(`## ${label}`, "", summary[key] || "", "");
+      }
+      const concepts = Array.isArray(summary.concepts) ? summary.concepts : [];
+      const verifiedCount = concepts.filter((c) => c.verified).length;
+      lines.push(`## Key Concepts (${verifiedCount}/${concepts.length} verified)`, "");
+      for (const c of concepts) {
+        const status = c.verified ? "Verified" : "Unverified";
+        lines.push(`### ${c.name} [${status}]`, "", c.explanation || "");
+        if (c.evidence) lines.push("", `> ${c.evidence}`);
+        lines.push("");
+      }
+      return lines.join("\n").trim() + "\n";
+    }
+
+    function buildCitation(paper) {
+      const authors = Array.isArray(paper.authors) && paper.authors.length ? paper.authors.join(", ") : "Unknown authors";
+      const year = paper.year ? ` (${paper.year})` : "";
+      const idPart = paper.id ? ` arXiv:${paper.id}.` : "";
+      const link = paper.abs_url || paper.pdf || "";
+      return `${authors}${year}. ${paper.title}.${idPart}${link ? " " + link : ""}`.trim();
+    }
+
+    /* ---------------- Search ---------------- */
+    function renderSearchSkeletons() {
+      resultsMeta.classList.add("hidden");
+      resultsList.textContent = "";
+      for (let i = 0; i < 4; i++) {
+        const card = makeEl("div", "skel-card");
+        const line1 = makeEl("div", "skel");
+        line1.style.cssText = "height:18px; width:76%;";
+        const line2 = makeEl("div", "skel");
+        line2.style.cssText = "height:13px; width:42%;";
+        const line3 = makeEl("div", "skel");
+        line3.style.cssText = "height:12px; width:100%;";
+        const line4 = makeEl("div", "skel");
+        line4.style.cssText = "height:12px; width:88%;";
+        card.append(line1, line2, line3, line4);
+        resultsList.appendChild(card);
+      }
+    }
+
+    function renderSearchState(title, message, isError, retryFn) {
+      resultsMeta.classList.add("hidden");
+      resultsList.textContent = "";
+      const box = makeEl("div", isError ? "state-box error" : "state-box");
+      box.appendChild(makeEl("h3", "state-title", title));
+      box.appendChild(makeEl("p", "state-msg", message));
+      if (retryFn) {
+        const btn = makeEl("button", "btn btn-sm", "Retry");
+        btn.type = "button";
+        btn.addEventListener("click", retryFn);
+        box.appendChild(btn);
+      }
+      resultsList.appendChild(box);
+    }
+
+    async function runSearch(rawTopic) {
+      const topic = (rawTopic !== undefined ? rawTopic : topicInput.value).trim();
+      topicInput.value = topic;
+      lastSearchTopic = topic;
+
+      if (!topic) {
+        renderSearchState("Enter a topic", "Type a research topic or click one of the example chips above to search arXiv.", false, null);
+        return;
+      }
+
+      if (searchController) searchController.abort();
+      const controller = new AbortController();
+      searchController = controller;
+      const timeoutId = setTimeout(() => controller.abort("timeout"), SEARCH_TIMEOUT_MS);
+
+      searchBtn.disabled = true;
+      searchBtn.textContent = "Searching...";
+      renderSearchSkeletons();
+
+      try {
+        const response = await fetch("/search?topic=" + encodeURIComponent(topic), { signal: controller.signal });
+        const data = await readResponseJson(response);
+        if (controller !== searchController) return;
+        if (!response.ok) {
+          throw new Error(data.detail || `Search failed (HTTP ${response.status}).`);
+        }
+
+        const papers = Array.isArray(data.papers) ? data.papers : [];
+        if (papers.length === 0) {
+          renderSearchState(
+            "No papers found",
+            `arXiv returned no results for "${topic}". Try a broader topic or fewer keywords.`,
+            false,
+            () => runSearch(topic)
+          );
+          return;
+        }
+
+        resultsMeta.classList.remove("hidden");
+        resultsMeta.textContent = `Showing ${papers.length} ${papers.length === 1 ? "paper" : "papers"} for "${data.topic || topic}"`;
+        resultsList.textContent = "";
+
+        for (const paper of papers) {
+          const card = makeEl("button", "paper-card");
+          card.type = "button";
+          const top = makeEl("div", "paper-card-top");
+          top.appendChild(makeEl("h3", "paper-card-title", paper.title || "Untitled paper"));
+          if (paper.year) top.appendChild(makeEl("span", "year-badge", paper.year));
+
+          card.appendChild(top);
+          card.appendChild(makeEl("div", "paper-card-authors", formatAuthors(paper.authors, 4)));
+          if (paper.summary) {
+            card.appendChild(makeEl("p", "paper-card-abstract", paper.summary));
+          }
+          card.addEventListener("click", () => openPaper(paper));
+          resultsList.appendChild(card);
+        }
+      } catch (err) {
+        if (controller !== searchController) return;
+        const msg = err.name === "AbortError"
+          ? "arXiv search timed out. Please try again."
+          : (err.message || "Could not complete search. Please retry.");
+        renderSearchState("Search failed", msg, true, () => runSearch(topic));
+      } finally {
+        clearTimeout(timeoutId);
+        if (controller === searchController) {
+          searchBtn.disabled = false;
+          searchBtn.textContent = "Search";
+        }
+      }
+    }
+
+    searchBtn.addEventListener("click", () => runSearch());
+    topicInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runSearch();
+      }
+    });
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => runSearch(chip.dataset.topic || chip.textContent));
+    });
+
+    /* ---------------- Tabs ---------------- */
+    function switchTab(name) {
+      activeTab = name;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === name);
+      });
+      tabSummary.classList.toggle("hidden", name !== "summary");
+      tabConcepts.classList.toggle("hidden", name !== "concepts");
+      tabMindmap.classList.toggle("hidden", name !== "mindmap");
+      if (name === "mindmap" && mmRoot) {
+        resetMindMapView();
+        renderMindMap();
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    /* ---------------- Paper View & Loading ---------------- */
+    function stopPolling() {
+      if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
+      if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+    }
+
+    function setAnalysisButtonsEnabled(enabled) {
+      copySummaryBtn.disabled = !enabled;
+      exportMdBtn.disabled = !enabled;
+    }
+
+    function renderLoadingSkeletons() {
+      const makeProgress = () => {
+        const bar = makeEl("div", "progress-bar");
+        const left = makeEl("div", "progress-left");
+        left.appendChild(makeEl("div", "spinner"));
+        const stageEl = makeEl("span", "pe-stage-text", currentStage);
+        left.appendChild(stageEl);
+        const timeEl = makeEl("span", "progress-time pe-elapsed-text", "0s");
+        bar.append(left, timeEl);
+        return bar;
+      };
+
+      tabSummary.textContent = "";
+      tabSummary.appendChild(makeProgress());
+      for (let i = 0; i < 4; i++) {
+        const card = makeEl("div", "skel-card");
+        card.style.marginBottom = "12px";
+        const l1 = makeEl("div", "skel"); l1.style.cssText = "height:12px; width:24%;";
+        const l2 = makeEl("div", "skel"); l2.style.cssText = "height:14px; width:96%;";
+        const l3 = makeEl("div", "skel"); l3.style.cssText = "height:14px; width:82%;";
+        card.append(l1, l2, l3);
+        tabSummary.appendChild(card);
+      }
+
+      tabConcepts.textContent = "";
+      tabConcepts.appendChild(makeProgress());
+      for (let i = 0; i < 3; i++) {
+        const card = makeEl("div", "skel-card");
+        card.style.marginBottom = "12px";
+        const l1 = makeEl("div", "skel"); l1.style.cssText = "height:15px; width:46%;";
+        const l2 = makeEl("div", "skel"); l2.style.cssText = "height:13px; width:94%;";
+        const l3 = makeEl("div", "skel"); l3.style.cssText = "height:34px; width:100%;";
+        card.append(l1, l2, l3);
+        tabConcepts.appendChild(card);
+      }
+
+      mindmapSvg.textContent = "";
+      nodeInspector.classList.remove("hidden");
+      nodeInspector.textContent = "";
+      nodeInspector.appendChild(makeProgress());
+    }
+
+    function updateProgressUI() {
+      const secs = Math.max(0, Math.floor((Date.now() - elapsedStart) / 1000));
+      document.querySelectorAll(".pe-stage-text").forEach((n) => { n.textContent = currentStage; });
+      document.querySelectorAll(".pe-elapsed-text").forEach((n) => { n.textContent = `${secs}s`; });
+    }
+
+    function renderPaperError(message, code, retryFn) {
+      const titleMap = {
+        no_text: "No extractable text",
+        llm_timeout: "LLM request timed out",
+        pdf_timeout: "PDF download timed out",
+        llm_rate_limit: "Rate limit reached",
+        pdf_rate_limit: "arXiv rate limit reached",
+        invalid_json: "Invalid LLM response",
+        missing_api_key: "API key missing",
+        auth_error: "API authentication failed",
+      };
+      const title = titleMap[code] || "Could not generate summary";
+
+      const makeBox = () => {
+        const box = makeEl("div", "state-box error");
+        box.appendChild(makeEl("h3", "state-title", title));
+        box.appendChild(makeEl("p", "state-msg", message));
+        const btn = makeEl("button", "btn btn-sm", "Retry");
+        btn.type = "button";
+        btn.addEventListener("click", retryFn);
+        box.appendChild(btn);
+        return box;
+      };
+
+      tabSummary.textContent = "";
+      tabSummary.appendChild(makeBox());
+      tabConcepts.textContent = "";
+      tabConcepts.appendChild(makeBox());
+      mindmapSvg.textContent = "";
+      nodeInspector.classList.remove("hidden");
+      nodeInspector.textContent = "";
+      nodeInspector.appendChild(makeBox());
+    }
+
+    function renderSummaryTab(data) {
+      tabSummary.textContent = "";
+      const concepts = Array.isArray(data.concepts) ? data.concepts : [];
+      const verified = concepts.filter((c) => c.verified).length;
+
+      const banner = makeEl("div", "verify-banner");
+      const left = makeEl("span", "", `${verified} of ${concepts.length} concept evidence quotes verified verbatim`);
+      banner.appendChild(left);
+      const right = makeEl("div", "");
+      right.style.cssText = "display:flex; gap:6px; align-items:center;";
+      if (data.cached) right.appendChild(makeEl("span", "badge badge-neutral", "Cached"));
+      right.appendChild(
+        makeEl("span", verified === concepts.length ? "badge badge-ok" : "badge badge-warn",
+          verified === concepts.length ? "All verified" : "Check unverified")
+      );
+      banner.appendChild(right);
+      tabSummary.appendChild(banner);
+
+      for (const [key, label] of [
+        ["problem", "Problem"],
+        ["method", "Method"],
+        ["results", "Results"],
+        ["limitations", "Limitations"],
+      ]) {
+        const card = makeEl("div", "section-card");
+        card.appendChild(makeEl("h3", "section-label", label));
+        card.appendChild(makeEl("p", "section-text", data[key] || "Not stated in the paper"));
+        tabSummary.appendChild(card);
+      }
+    }
+
+    function renderConceptsTab(data) {
+      tabConcepts.textContent = "";
+      const concepts = Array.isArray(data.concepts) ? data.concepts : [];
+      const verified = concepts.filter((c) => c.verified).length;
+      conceptsBadge.textContent = `${verified}/${concepts.length}`;
+      conceptsBadge.classList.remove("hidden");
+
+      if (concepts.length === 0) {
+        const box = makeEl("div", "state-box");
+        box.appendChild(makeEl("p", "state-msg", "No concepts were returned for this paper."));
+        tabConcepts.appendChild(box);
+        return;
+      }
+
+      for (const c of concepts) {
+        const card = makeEl("div", "concept-card");
+        const head = makeEl("div", "concept-head");
+        head.appendChild(makeEl("h4", "concept-name", c.name));
+        head.appendChild(
+          makeEl("span", c.verified ? "badge badge-ok" : "badge badge-warn",
+            c.verified ? "Verified" : "Unverified")
+        );
+        card.appendChild(head);
+        card.appendChild(makeEl("p", "concept-exp", c.explanation || ""));
+
+        const quote = makeEl("blockquote", `evidence-quote ${c.verified ? "ok" : "warn"}`);
+        quote.appendChild(makeEl("span", "evidence-label", c.verified ? "Verbatim Evidence" : "Unverified Quote"));
+        quote.appendChild(document.createTextNode(c.evidence || "No quote provided by the model."));
+        card.appendChild(quote);
+        tabConcepts.appendChild(card);
+      }
+    }
+
+    function startStatusPolling(pdfUrl, reqId) {
+      elapsedStart = Date.now();
+      currentStage = "Starting analysis...";
+      updateProgressUI();
+
+      elapsedTimer = setInterval(() => {
+        if (reqId !== activeRequestId) { stopPolling(); return; }
+        updateProgressUI();
+      }, 1000);
+
+      statusTimer = setInterval(async () => {
+        if (reqId !== activeRequestId) { stopPolling(); return; }
+        try {
+          const res = await fetch("/status?pdf_url=" + encodeURIComponent(pdfUrl));
+          if (!res.ok) return;
+          const info = await res.json();
+          if (reqId !== activeRequestId) return;
+          if (info.active && info.stage) {
+            currentStage = info.stage;
+            updateProgressUI();
+          }
+        } catch (_) {}
+      }, 900);
+    }
+
+    async function fetchPaperSummary(paper, refresh = false) {
+      if (paperController) paperController.abort();
+      stopPolling();
+
+      const reqId = ++activeRequestId;
+      const controller = new AbortController();
+      paperController = controller;
+      const timeoutId = setTimeout(() => controller.abort("timeout"), PAPER_TIMEOUT_MS);
+
+      currentSummary = null;
+      mmRoot = null;
+      mmSelectedId = null;
+      conceptsBadge.classList.add("hidden");
+      setAnalysisButtonsEnabled(false);
+      regenerateBtn.disabled = true;
+      renderLoadingSkeletons();
+      startStatusPolling(paper.pdf, reqId);
+
+      const url = `/paper?pdf_url=${encodeURIComponent(paper.pdf)}${refresh ? "&refresh=true" : ""}`;
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+        const data = await readResponseJson(response);
+        if (reqId !== activeRequestId) return;
+        if (!response.ok) {
+          const err = new Error(data.detail || `Server error (HTTP ${response.status}).`);
+          err.code = data.code || "server_error";
+          throw err;
+        }
+
+        currentSummary = data;
+        setAnalysisButtonsEnabled(true);
+        renderSummaryTab(data);
+        renderConceptsTab(data);
+        initMindMap(paper, data);
+        if (refresh) showToast("Summary regenerated");
+      } catch (err) {
+        if (reqId !== activeRequestId) return;
+        const isTimeout = err.name === "AbortError";
+        const message = isTimeout
+          ? "Analysis timed out before completing. Please click Retry."
+          : (err.message || "Unexpected error while loading this paper.");
+        const code = isTimeout ? "llm_timeout" : (err.code || "server_error");
+        renderPaperError(message, code, () => fetchPaperSummary(paper, refresh));
+      } finally {
+        clearTimeout(timeoutId);
+        if (reqId === activeRequestId) {
+          stopPolling();
+          regenerateBtn.disabled = false;
+        }
+      }
+    }
+
+    function openPaper(paper) {
+      if (!paper || !paper.pdf) {
+        showToast("This paper has no PDF link.");
+        return;
+      }
+
+      // Immediately cancel any previous paper request and clear old content
+      if (paperController) paperController.abort();
+      stopPolling();
+      currentPaper = paper;
+      currentSummary = null;
+      mmRoot = null;
+      mmSelectedId = null;
+      mmCollapsed = new Set();
+
+      el("paperTitle").textContent = paper.title || "Untitled paper";
+      el("paperTitle").title = paper.title || "";
+      const metaParts = [formatAuthors(paper.authors, 4)];
+      if (paper.year) metaParts.push(paper.year);
+      if (paper.id) metaParts.push(`arXiv:${paper.id}`);
+      el("paperSubtitle").textContent = metaParts.join(" · ");
+
+      openPdfBtn.href = paper.pdf;
+      pdfFooterOpen.href = paper.pdf;
+
+      // Switch to paper view and load PDF
+      searchView.classList.add("hidden");
+      paperView.classList.remove("hidden");
+      document.body.style.overflow = "";
+      switchTab("summary");
+
+      pdfViewer.src = "about:blank";
+      pdfViewer.src = "/pdf?pdf_url=" + encodeURIComponent(paper.pdf);
+      fetchPaperSummary(paper, false);
+    }
+
+    /* ---------------- Header Buttons ---------------- */
+    el("backBtn").addEventListener("click", () => {
+      if (paperController) paperController.abort();
+      stopPolling();
+      activeRequestId++;
+      pdfViewer.src = "about:blank";
+      paperView.classList.add("hidden");
+      searchView.classList.remove("hidden");
+      currentPaper = null;
+      currentSummary = null;
+    });
+
+    downloadPdfBtn.addEventListener("click", () => {
+      if (!currentPaper) return;
+      const filename = slugify(currentPaper.title) + ".pdf";
+      const a = document.createElement("a");
+      a.href = `/pdf?pdf_url=${encodeURIComponent(currentPaper.pdf)}&download=true&filename=${encodeURIComponent(filename)}`;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast("Downloading PDF...");
+    });
+
+    copySummaryBtn.addEventListener("click", () => {
+      if (!currentPaper || !currentSummary) return;
+      copyToClipboard(buildMarkdown(currentPaper, currentSummary), "Summary copied to clipboard");
+    });
+
+    exportMdBtn.addEventListener("click", () => {
+      if (!currentPaper || !currentSummary) return;
+      const md = buildMarkdown(currentPaper, currentSummary);
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${slugify(currentPaper.title)}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Exported Markdown file");
+    });
+
+    regenerateBtn.addEventListener("click", () => {
+      if (!currentPaper) return;
+      fetchPaperSummary(currentPaper, true);
+    });
+
+    copyCitationBtn.addEventListener("click", () => {
+      if (!currentPaper) return;
+      copyToClipboard(buildCitation(currentPaper), "Citation copied to clipboard");
+    });
+
+    /* ---------------- Interactive Mind Map ---------------- */
+    function initMindMap(paper, data) {
+      const concepts = Array.isArray(data.concepts) ? data.concepts : [];
+      const shortTitle = (paper.title || "Paper").length > 34
+        ? (paper.title || "Paper").slice(0, 32) + "…"
+        : (paper.title || "Paper");
+
+      mmRoot = {
+        id: "root",
+        label: shortTitle,
+        fullTitle: paper.title || "Paper",
+        kind: "root",
+        explanation: `${formatAuthors(paper.authors, 4)}${paper.year ? ` (${paper.year})` : ""}. Click branches to inspect problem, method, results, limitations, and extracted concepts.`,
+        evidence: "",
+        verified: null,
+        children: [
+          {
+            id: "problem",
+            label: "Problem",
+            fullTitle: "Problem",
+            kind: "section",
+            explanation: data.problem || "Not stated in the paper",
+            evidence: "",
+            verified: null,
+            children: [],
+          },
+          {
+            id: "method",
+            label: "Method",
+            fullTitle: "Method",
+            kind: "section",
+            explanation: data.method || "Not stated in the paper",
+            evidence: "",
+            verified: null,
+            children: [],
+          },
+          {
+            id: "results",
+            label: "Results",
+            fullTitle: "Results",
+            kind: "section",
+            explanation: data.results || "Not stated in the paper",
+            evidence: "",
+            verified: null,
+            children: [],
+          },
+          {
+            id: "limitations",
+            label: "Limitations",
+            fullTitle: "Limitations",
+            kind: "section",
+            explanation: data.limitations || "Not stated in the paper",
+            evidence: "",
+            verified: null,
+            children: [],
+          },
+          {
+            id: "concepts",
+            label: `Concepts (${concepts.length})`,
+            fullTitle: "Key Concepts",
+            kind: "group",
+            explanation: `${concepts.filter((c) => c.verified).length} of ${concepts.length} concept evidence quotes matched verbatim in the extracted paper text.`,
+            evidence: "",
+            verified: null,
+            children: concepts.map((c, idx) => ({
+              id: `concept-${idx}`,
+              label: (c.name || `Concept ${idx + 1}`).length > 28
+                ? (c.name || "").slice(0, 26) + "…"
+                : (c.name || `Concept ${idx + 1}`),
+              fullTitle: c.name || `Concept ${idx + 1}`,
+              kind: "concept",
+              explanation: c.explanation || "",
+              evidence: c.evidence || "",
+              verified: Boolean(c.verified),
+              children: [],
+            })),
+          },
+        ],
+      };
+
+      mmCollapsed = new Set();
+      mmSelectedId = "root";
+      resetMindMapView();
+      renderNodeInspector(mmRoot);
+      renderMindMap();
+    }
+
+    function resetMindMapView() {
+      mmZoom = 1;
+      mmPanX = 28;
+      mmPanY = 24;
+      if (mmRoot && mindmapCanvas.clientWidth > 0 && mindmapCanvas.clientHeight > 0) {
+        const { positions } = layoutTree(mmRoot);
+        let maxX = 0;
+        let maxY = 0;
+        for (const p of positions.values()) {
+          maxX = Math.max(maxX, p.x + p.width + (p.hasChildren ? 24 : 0));
+          maxY = Math.max(maxY, p.y + p.height);
+        }
+        const pad = 28;
+        const availW = Math.max(120, mindmapCanvas.clientWidth - pad * 2);
+        const availH = Math.max(120, mindmapCanvas.clientHeight - pad * 2);
+        const fitZoom = Math.min(1, availW / Math.max(1, maxX), availH / Math.max(1, maxY));
+        mmZoom = Math.max(0.45, fitZoom);
+        mmPanX = pad;
+        mmPanY = Math.max(pad, (mindmapCanvas.clientHeight - maxY * mmZoom) / 2);
+      }
+      mmZoomVal.textContent = `${Math.round(mmZoom * 100)}%`;
+    }
+
+    function layoutTree(root) {
+      const NODE_H = 38;
+      const V_GAP = 14;
+      const H_GAP = 72;
+      const positions = new Map();
+      const edges = [];
+
+      const estWidth = (node) => Math.max(120, Math.min(240, node.label.length * 7.6 + 38));
+
+      let nextY = 0;
+      function place(node, depth, x) {
+        const width = estWidth(node);
+        const visibleChildren = (!mmCollapsed.has(node.id) && node.children) ? node.children : [];
+        if (visibleChildren.length === 0) {
+          const y = nextY;
+          nextY += NODE_H + V_GAP;
+          positions.set(node.id, { node, x, y, width, height: NODE_H, hasChildren: node.children && node.children.length > 0 });
+          return y;
+        }
+        const childX = x + width + H_GAP;
+        const childYs = visibleChildren.map((child) => {
+          const cy = place(child, depth + 1, childX);
+          edges.push({ from: node.id, to: child.id });
+          return cy;
+        });
+        const midY = (childYs[0] + childYs[childYs.length - 1]) / 2;
+        positions.set(node.id, { node, x, y: midY, width, height: NODE_H, hasChildren: true });
+        return midY;
+      }
+
+      place(root, 0, 0);
+      return { positions, edges };
+    }
+
+    function renderNodeInspector(node) {
+      nodeInspector.classList.remove("hidden");
+      nodeInspector.textContent = "";
+
+      const head = makeEl("div", "inspector-head");
+      head.appendChild(makeEl("h4", "inspector-title", node.fullTitle));
+
+      if (node.kind === "concept") {
+        head.appendChild(
+          makeEl("span", node.verified ? "badge badge-ok" : "badge badge-warn",
+            node.verified ? "Verified" : "Unverified")
+        );
+      } else if (node.kind === "root") {
+        head.appendChild(makeEl("span", "badge badge-neutral", "Paper"));
+      } else if (node.kind === "section") {
+        head.appendChild(makeEl("span", "badge badge-neutral", "Summary Section"));
+      } else {
+        head.appendChild(makeEl("span", "badge badge-neutral", "Branch"));
+      }
+      nodeInspector.appendChild(head);
+
+      if (node.explanation) {
+        nodeInspector.appendChild(makeEl("p", "inspector-body", node.explanation));
+      }
+      if (node.kind === "concept") {
+        const quote = makeEl("blockquote", `evidence-quote ${node.verified ? "ok" : "warn"}`);
+        quote.appendChild(makeEl("span", "evidence-label", node.verified ? "Verbatim Evidence" : "Unverified Quote"));
+        quote.appendChild(document.createTextNode(node.evidence || "No quote provided by the model."));
+        nodeInspector.appendChild(quote);
+      }
+    }
+
+    function svgEl(tag, attrs = {}) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      return node;
+    }
+
+    function renderMindMap() {
+      if (!mmRoot) return;
+      const styles = getComputedStyle(document.documentElement);
+      const colRootBg = styles.getPropertyValue("--node-root-bg").trim();
+      const colRootText = styles.getPropertyValue("--node-root-text").trim();
+      const colNodeBg = styles.getPropertyValue("--node-bg").trim();
+      const colBorder = styles.getPropertyValue("--node-border").trim();
+      const colText = styles.getPropertyValue("--text").trim();
+      const colOk = styles.getPropertyValue("--ok").trim();
+      const colWarn = styles.getPropertyValue("--warn").trim();
+      const colAccent = styles.getPropertyValue("--accent").trim();
+
+      mindmapSvg.textContent = "";
+      const { positions, edges } = layoutTree(mmRoot);
+
+      const vp = svgEl("g", {
+        transform: `translate(${mmPanX}, ${mmPanY}) scale(${mmZoom})`,
+      });
+
+      // Links
+      for (const edge of edges) {
+        const from = positions.get(edge.from);
+        const to = positions.get(edge.to);
+        if (!from || !to) continue;
+        const x1 = from.x + from.width;
+        const y1 = from.y + from.height / 2;
+        const x2 = to.x;
+        const y2 = to.y + to.height / 2;
+        const cx = (x1 + x2) / 2;
+        vp.appendChild(svgEl("path", {
+          class: "mm-link",
+          d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+        }));
+      }
+
+      // Nodes
+      for (const pos of positions.values()) {
+        const { node, x, y, width, height, hasChildren } = pos;
+        const isFilled = node.kind === "root" || node.kind === "group";
+        const isSelected = node.id === mmSelectedId;
+        const g = svgEl("g", {
+          class: `mm-node-group${isSelected ? " selected" : ""}`,
+          transform: `translate(${x}, ${y})`,
+        });
+
+        const rect = svgEl("rect", {
+          class: "mm-node-rect",
+          width,
+          height,
+          rx: 10,
+          ry: 10,
+          fill: isFilled ? colRootBg : colNodeBg,
+          stroke: isSelected ? colAccent : (isFilled ? colRootBg : colBorder),
+        });
+        g.appendChild(rect);
+
+        let textX = 14;
+        if (node.kind === "concept") {
+          g.appendChild(svgEl("circle", {
+            cx: 15,
+            cy: height / 2,
+            r: 4.5,
+            fill: node.verified ? colOk : colWarn,
+          }));
+          textX = 27;
+        }
+
+        const label = svgEl("text", {
+          x: textX,
+          y: height / 2,
+          fill: isFilled ? colRootText : colText,
+          "font-size": isFilled ? "13" : "12.5",
+          "font-weight": isFilled ? "650" : "600",
+          "dominant-baseline": "central",
+          "font-family": styles.getPropertyValue("--font").trim(),
+        });
+        label.textContent = node.label;
+        g.appendChild(label);
+
+        g.addEventListener("click", (e) => {
+          e.stopPropagation();
+          mmSelectedId = node.id;
+          renderNodeInspector(node);
+          renderMindMap();
+        });
+
+        // Expand/collapse button
+        if (hasChildren) {
+          const collapsed = mmCollapsed.has(node.id);
+          const toggle = svgEl("g", {
+            class: "mm-toggle",
+            transform: `translate(${width + 11}, ${height / 2})`,
+          });
+          toggle.appendChild(svgEl("circle", { r: 9 }));
+          const sym = svgEl("text", { y: -0.5 });
+          sym.textContent = collapsed ? "+" : "−";
+          toggle.appendChild(sym);
+          toggle.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (mmCollapsed.has(node.id)) {
+              mmCollapsed.delete(node.id);
+            } else {
+              mmCollapsed.add(node.id);
+            }
+            renderMindMap();
+          });
+          g.appendChild(toggle);
+        }
+
+        vp.appendChild(g);
+      }
+
+      mindmapSvg.appendChild(vp);
+      mmZoomVal.textContent = `${Math.round(mmZoom * 100)}%`;
+    }
+
+    function setZoom(nextZoom, anchorX, anchorY) {
+      const clamped = Math.max(0.35, Math.min(2.5, nextZoom));
+      if (anchorX !== undefined && anchorY !== undefined) {
+        const ratio = clamped / mmZoom;
+        mmPanX = anchorX - (anchorX - mmPanX) * ratio;
+        mmPanY = anchorY - (anchorY - mmPanY) * ratio;
+      }
+      mmZoom = clamped;
+      renderMindMap();
+    }
+
+    el("mmZoomIn").addEventListener("click", () => {
+      const rect = mindmapCanvas.getBoundingClientRect();
+      setZoom(mmZoom * 1.2, rect.width / 2, rect.height / 2);
+    });
+    el("mmZoomOut").addEventListener("click", () => {
+      const rect = mindmapCanvas.getBoundingClientRect();
+      setZoom(mmZoom / 1.2, rect.width / 2, rect.height / 2);
+    });
+    el("mmReset").addEventListener("click", () => {
+      resetMindMapView();
+      renderMindMap();
+    });
+    el("mmExpandAll").addEventListener("click", () => {
+      mmCollapsed.clear();
+      renderMindMap();
+    });
+    el("mmCollapseAll").addEventListener("click", () => {
+      if (!mmRoot) return;
+      mmCollapsed.add("concepts");
+      renderMindMap();
+    });
+
+    mindmapCanvas.addEventListener("wheel", (e) => {
+      if (!mmRoot) return;
+      e.preventDefault();
+      const rect = mindmapCanvas.getBoundingClientRect();
+      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      setZoom(mmZoom * factor, e.clientX - rect.left, e.clientY - rect.top);
+    }, { passive: false });
+
+    mindmapCanvas.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".mm-node-group") || e.target.closest(".mm-toggle")) return;
+      mmDragging = true;
+      mmDragStartX = e.clientX;
+      mmDragStartY = e.clientY;
+      mmPanStartX = mmPanX;
+      mmPanStartY = mmPanY;
+      mindmapCanvas.classList.add("dragging");
+      mindmapCanvas.setPointerCapture(e.pointerId);
+    });
+
+    mindmapCanvas.addEventListener("pointermove", (e) => {
+      if (!mmDragging) return;
+      mmPanX = mmPanStartX + (e.clientX - mmDragStartX);
+      mmPanY = mmPanStartY + (e.clientY - mmDragStartY);
+      const vp = mindmapSvg.querySelector("g");
+      if (vp) vp.setAttribute("transform", `translate(${mmPanX}, ${mmPanY}) scale(${mmZoom})`);
+    });
+
+    function endDrag(e) {
+      if (!mmDragging) return;
+      mmDragging = false;
+      mindmapCanvas.classList.remove("dragging");
+      try { mindmapCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+    mindmapCanvas.addEventListener("pointerup", endDrag);
+    mindmapCanvas.addEventListener("pointercancel", endDrag);
+
+    // Initial helpful empty prompt
+    renderSearchState(
+      "Search arXiv to get started",
+      "Enter a research topic above or choose one of the example topics.",
+      false,
+      null
+    );
+  </script>
+</body>
+</html>
